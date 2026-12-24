@@ -20,6 +20,14 @@ module AI
 	    has_many :repositories,
 	             through: :repository_ai_code_review_prompts,
 	             source: :repository
+
+		  has_many :gitlab_project_ai_code_review_prompts,
+               class_name: 'Gitlab::ProjectAICodeReviewPrompt',
+               dependent: :destroy
+
+		  has_many :gitlab_projects,
+               through: :gitlab_project_ai_code_review_prompts,
+               source: :project
 		end
   end
 end

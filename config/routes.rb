@@ -25,6 +25,10 @@ Rails.application.routes.draw do
     resources :webhooks, only: :create
   end
 
+  namespace :gitlab do
+    resources :webhooks, only: :create
+  end
+
   # Defines the root path route ("/")
   # root "posts#index"
 end

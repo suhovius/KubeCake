@@ -64,6 +64,12 @@ module KubeCake
 
     config.github_webhook_secret_token = ENV.fetch('GITHUB_WEBHOOK_SECRET_TOKEN')
 
+    # GitLab is optional: webhooks are rejected while the secret is blank
+    config.gitlab_webhook_secret_token = ENV['GITLAB_WEBHOOK_SECRET_TOKEN']
+    # Personal/project/group access token with `api` scope (needs to post notes)
+    config.gitlab_api_token = ENV['GITLAB_API_TOKEN']
+    config.ai_review_max_diff_chars = ENV.fetch('AI_REVIEW_MAX_DIFF_CHARS', 60_000).to_i
+
     config.ollama_server_address = ENV.fetch('OLLAMA_SERVER_ADDRESS')
     config.ollama_model = ENV.fetch('OLLAMA_MODEL', 'llama3.1')
   end
