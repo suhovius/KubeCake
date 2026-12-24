@@ -273,3 +273,19 @@ There is nice feature to `redeliver` failed webhooks that is good for developmen
 Status, Headers, Payload and other information can be seen there.
 
 ![Advanced Redeliver](.data/github_app_setup/10_advanced_redeliver.png)
+
+## GitLab Merge Requests
+
+AI reviews can also be posted on GitLab merge requests (gitlab.com or self-hosted).
+
+Environment variables:
+- `GITLAB_WEBHOOK_SECRET_TOKEN` - the "Secret token" of the project webhook (sent by GitLab as `X-Gitlab-Token`). Webhooks are rejected while it is empty.
+- `GITLAB_ACCESS_TOKEN` - project/group/personal access token with the `api` scope (needed to read the MR and post notes). One token is used for all registered instances.
+- `GITLAB_BASE_URL` - default instance url for projects registered without one (default `https://gitlab.com`).
+- `GITLAB_MAX_DIFF_CHARS` - diff size budget sent to the model (default `100000`); the rest is reported as omitted.
+
+Setup:
+1. In the admin panel open `Gitlab > Projects` and register the project: instance url (e.g. `https://gitlab.example.com`, include the relative url root if there is one), numeric project ID and `group/project` path, then pick prompts.
+2. In the GitLab project `Settings > Webhooks` add `https://<your host>/gitlab/webhooks` with the secret token and only the **Merge request events** trigger.
+
+Reviews run on `open`, `reopen` and on `update` events that pushed new commits. Repeated deliveries of the same event are ignored. Prompt templates use the same placeholders as for Github.
