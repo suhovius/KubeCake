@@ -64,6 +64,13 @@ module KubeCake
 
     config.github_webhook_secret_token = ENV.fetch('GITHUB_WEBHOOK_SECRET_TOKEN')
 
+    # GitLab is optional: webhooks are rejected while the secret is blank
+    config.gitlab_webhook_secret_token = ENV['GITLAB_WEBHOOK_SECRET_TOKEN']
+    config.gitlab_access_token = ENV['GITLAB_ACCESS_TOKEN']
+    # Default instance for projects registered without an explicit base url
+    config.gitlab_base_url = ENV.fetch('GITLAB_BASE_URL', 'https://gitlab.com')
+    config.gitlab_max_diff_chars = ENV.fetch('GITLAB_MAX_DIFF_CHARS', 100_000).to_i
+
     config.ollama_server_address = ENV.fetch('OLLAMA_SERVER_ADDRESS')
     config.ollama_model = ENV.fetch('OLLAMA_MODEL', 'llama3.1')
   end

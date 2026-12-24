@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2024_09_14_214848) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_24_100003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -130,6 +130,38 @@ ActiveRecord::Schema[7.1].define(version: 2024_09_14_214848) do
     t.index ["repository_id"], name: "idx_on_repository_id_63e29082fa"
   end
 
+  create_table "gitlab_merge_request_review_requests", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.integer "merge_request_iid", null: false
+    t.string "head_sha"
+    t.string "action", null: false
+    t.string "fingerprint", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id", "fingerprint"], name: "idx_gitlab_mr_review_requests_on_project_and_fingerprint", unique: true
+  end
+
+  create_table "gitlab_project_ai_code_review_prompts", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.bigint "prompt_id", null: false
+    t.integer "position", default: 0
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id", "prompt_id"], name: "idx_gitlab_project_prompts_on_project_and_prompt", unique: true
+    t.index ["prompt_id"], name: "index_gitlab_project_ai_code_review_prompts_on_prompt_id"
+  end
+
+  create_table "gitlab_projects", force: :cascade do |t|
+    t.string "base_url", null: false
+    t.string "external_id", null: false
+    t.string "path_with_namespace", null: false
+    t.string "web_url"
+    t.boolean "enabled", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["base_url", "external_id"], name: "index_gitlab_projects_on_base_url_and_external_id", unique: true
+  end
+
   create_table "organizations", force: :cascade do |t|
     t.string "name", null: false
     t.text "description"
@@ -142,4 +174,7 @@ ActiveRecord::Schema[7.1].define(version: 2024_09_14_214848) do
   add_foreign_key "github_installations", "github_accounts", column: "account_id"
   add_foreign_key "github_repository_ai_code_review_prompts", "ai_code_review_prompts", column: "prompt_id"
   add_foreign_key "github_repository_ai_code_review_prompts", "github_repositories", column: "repository_id"
+  add_foreign_key "gitlab_merge_request_review_requests", "gitlab_projects", column: "project_id"
+  add_foreign_key "gitlab_project_ai_code_review_prompts", "ai_code_review_prompts", column: "prompt_id"
+  add_foreign_key "gitlab_project_ai_code_review_prompts", "gitlab_projects", column: "project_id"
 end
