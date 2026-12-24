@@ -18,36 +18,17 @@ module Github
           private
 
           def prepare_comment_text
-            [
-              ['**Reviewer:**', @prompt.title].join(' '),
-              "\n",
-              generated_data.first.dig('response')
-            ].join("\n")
-          end
-
-          def generated_data
-            ollama_client.generate(
-              {
-                model: Rails.application.config.ollama_model,
-                prompt: prepare_prompt,
-                stream: false
-              }
-            )
-          end
-
-          def ollama_client
-            @ollama_client ||= ::Ollama.new(
-              credentials: { address: Rails.application.config.ollama_server_address }
-            )
+            ::AI::CodeReview::OllamaCommenter.new(
+              prompt: @prompt,
+              prompt_text: prepare_prompt
+            ).perform
           end
 
           def prepare_prompt
-            @prompt.template.tap do |template|
-              VARIABLE_NAMES.each do |variable_name, value_method_name|
-                value = send(value_method_name)
-                template.gsub!(variable_name, value.to_s)
-              end
-            end
+            ::AI::CodeReview::PromptRenderer.new(
+              template: @prompt.template,
+              variables: VARIABLE_NAMES.transform_values { |method_name| -> { send(method_name) } }
+            ).perform
           end
 
           # ========== Variable Values Methods ======================================
